@@ -1,0 +1,10 @@
+{
+  "name": "prism",
+  "displayName": "Prism",
+  "version": "0.5.1",
+  "description": "Specialist personas and the shared rubrics they run on. Expertise lives in skills; agents are thin wrappers for context isolation and tool policy.",
+  "author": {
+    "name": "Alan Chan",
+    "email": "dev.alanckl@gmail.com"
+  }
+}

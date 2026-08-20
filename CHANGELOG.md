@@ -1,0 +1,130 @@
+# Changelog
+
+## 0.5.1 — 2026-08-20
+
+Fixes from an architecture review against `risk-tiers`.
+
+**T1 — `/prism:onboard` called a script the installed plugin doesn't contain.**
+`onboard.md` hardcoded `C:/Users/Alan Chan/Workspace/prism/scripts/reindex.mjs`, but
+`scripts/` sits at the repo root, outside `plugins/prism/`, so it is never copied into the
+plugin cache. Every onboard from a GitHub install — or after any folder rename — would
+have failed at step 5. It was also the only hardcoded user path in the distributable
+plugin. Now the command resolves the repo from `known_marketplaces.json` and **skips the
+step with a note** when the script isn't present, since the index is a maintainer
+convenience and playbook discovery doesn't depend on it.
+
+**`reindex.mjs` accepts an explicit workspace path** rather than always assuming the
+repo's parent, which is what makes the above portable.
+
+**Guard against wiping the index.** Scanning a wrong path found zero projects and happily
+wrote an empty table. It now exits 2 and writes nothing when nothing is found, since that
+means a bad path far more often than it means every project vanished. `--force` overrides.
+
+**Wording correction** on the usage guide: `risk-auditor` has Write and Edit denied at the
+tool level, but retains Bash — only its prompt stops that being a write path. The earlier
+phrasing implied stronger enforcement than exists.
+
+Still open from the review: no LICENSE, no CI running `reindex --check`, version bumping
+is a manual two-file edit, and **no persona has been invoked yet** — all runtime behaviour
+including the `skills:` preload remains unverified.
+
+## 0.5.0 — 2026-08-20
+
+`visual-report` only knew two output shapes: inline mermaid and a static page. Nothing
+told it when a subject is too large or too branching to read in one view.
+
+- **Third tier added — interactive Artifact.** Escalate when the reader must *navigate*
+  rather than read: past ~25 nodes or ~40 rows, many valid entry points, cross-cutting
+  filters, or progressive depth. With explicit anti-criteria, because a click that only
+  reveals prepared text is an accordion, not a tool.
+- Records the constraint that catches people out: **mermaid renders natively but is
+  static.** Click targets and filtering mean hand-authoring the SVG or canvas, and the
+  Artifact CSP blocks CDNs, so no d3 or cytoscape by URL.
+- Interaction patterns worth having: click-a-node-to-highlight-real-edges, filter chips
+  with counts, type-to-filter, expand/collapse. Plus the rule that a filtered view must
+  always state what it is hiding ("14 of 62 shown").
+- `code-analyst` updated to pick a tier deliberately rather than defaulting to mermaid.
+
+## 0.4.0 — 2026-08-20
+
+Simplification. The `/plugin` listing showed nine `prism:` entries, which read as one kind
+of thing when they were two — commands you type and skills Claude loads.
+
+- **Removed** `/prism:map`, `/prism:audit`, `/prism:gap-scan`, `/prism:cicd`. Each was a
+  15–19 line file that only said "delegate to agent X" — something the router already does
+  from the agent descriptions, and `@agent-prism:<name>` already forces. Four of the nine
+  listing slots for no capability. Listing is now 5 entries.
+- **Kept** `/prism:onboard` — 63 lines of real multi-step procedure encoded nowhere else.
+- Routing tables in both projects updated: ask normally, or force with `@agent-prism:<name>`.
+- README gains an architecture diagram: routing → persona → rubric, with project facts
+  fed in from the side.
+
+No capability was lost. All five personas and all four skills are unchanged.
+
+## 0.3.0 — 2026-08-20
+
+Onboarding a new project is now one command instead of three manual steps.
+
+- **`/prism:onboard [path]`** — audits or writes the project playbook to the
+  `project-playbook` standard, writes the routing `CLAUDE.md`, and refreshes the index.
+  Runs in the main session by design; a subagent would hand back a summary you'd have to
+  re-derive.
+- **`scripts/reindex.mjs`** — regenerates the table in `docs/PROJECTS.md` by scanning the
+  Workspace for `.claude/skills/*/SKILL.md`, reading each frontmatter description, core
+  line count and `references/`. Prose outside the `BEGIN:AUTO` / `END:AUTO` markers is
+  preserved. `--check` exits non-zero when stale. Flags projects missing a routing
+  `CLAUDE.md`.
+- `docs/PROJECTS.md` restructured around the generated block.
+
+Note: the index is a convenience for humans, not a registry. Claude Code discovers
+project playbooks automatically from `.claude/skills/`, so a stale index never affects
+behaviour.
+
+## 0.2.1 — 2026-08-20
+
+Bug fix: agents referenced their skills **unnamespaced** (`risk-tiers` instead of
+`prism:risk-tiers`). Plugin skills resolve only as `plugin:skill`, so every one of those
+invocations would have failed silently.
+
+- All in-body skill references corrected to the `prism:` form.
+- Each agent now **preloads** its one always-needed skill via `skills:` frontmatter, so
+  the rubric is guaranteed in context at startup rather than depending on the agent
+  choosing to invoke it: `code-analyst` → `prism:visual-report`, `design-lead` →
+  `prism:responsive-matrix`, `risk-auditor` / `qe-strategist` / `infra-ops` →
+  `prism:risk-tiers`.
+
+## 0.2.0 — 2026-08-20
+
+Wave 2. Roster complete at five personas.
+
+**Personas added**
+- `design-lead` — layout and UI quality across web-responsive, iOS and Android. `opus`/high.
+  Writes code and verifies at real breakpoints; always closes with a ranked backlog of three.
+- `qe-strategist` — coverage matrix, risk-ranked gaps, test authoring and fixing. `sonnet`/high.
+  Never weakens a test to make it pass.
+- `infra-ops` — CI/CD integration plans and infra diagnosis. `sonnet`/high. Writes config,
+  runs **only** read-only shell commands; carries an enumerated deny-list of mutating commands.
+
+**Commands added** — `/prism:gap-scan`, `/prism:cicd`.
+
+Also in this release: both project playbooks (`spectra`, `portfolio`) restructured to the
+`project-playbook` standard, with depth moved into `references/`.
+
+## 0.1.0 — 2026-08-20
+
+Wave 1. First release.
+
+**Personas**
+- `code-analyst` — explains and diagrams existing code. Read-only, `sonnet`/high.
+- `risk-auditor` — tiered risk review with a ship/hold verdict. `disallowedTools: Write, Edit`, `opus`/xhigh.
+
+**Skills**
+- `risk-tiers` — T0–T3 ladder, seven per-finding fields, verdict format.
+- `visual-report` — one-diagram-per-question rule, form selection, Artifact escalation.
+- `responsive-matrix` — 390/768/1024/1440 breakpoints, touch targets, safe areas, HIG vs Material.
+- `project-playbook` — the project `SKILL.md` standard and audit checklist.
+
+**Commands** — `/prism:map`, `/prism:audit`.
+
+Wave 2 (`design-lead`, `qe-strategist`, `infra-ops`) intentionally deferred until the
+install and routing loop is verified end to end.

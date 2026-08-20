@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "prism",
+  "description": "Alan Chan's personal Claude Code hub — specialist agent personas and shared skills, reusable across every project.",
+  "owner": {
+    "name": "Alan Chan",
+    "email": "dev.alanckl@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "prism",
+      "description": "Five specialist personas (code analysis, design, QE, risk-tiered review, infra/CI) plus the shared rubrics they run on: risk tiers, visual reporting, responsive/platform matrix, and the project-playbook standard.",
+      "source": "./plugins/prism",
+      "version": "0.5.1",
+      "category": "development",
+      "author": {
+        "name": "Alan Chan",
+        "email": "dev.alanckl@gmail.com"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Node (only if tooling is ever added here)
+node_modules/
+*.log
+
+# Local scratch
+scratch/
+tmp/
