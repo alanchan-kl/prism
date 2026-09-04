@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.8.0 — 2026-09-04
+
+**`design-lead` gains a greenfield path.** Its "read the existing design language before
+adding to it" step assumed there always was one to read. Two cases didn't fit that: a
+brand-new project with nothing to extend, and a feature `feature-builder` hands over that
+needs a UI it has no existing pattern for. Both now route to `design-lead` explicitly
+(router description updated), and for both it invokes `frontend-design:frontend-design`
+for aesthetic direction and holds the result to a stated top-tier bar — deliberate type
+scale, real spacing grid, restrained palette, stated radius/shadow rules — rather than
+leaving framework defaults untouched.
+
+Tokens established this way get recorded in the project's own playbook
+(`references/design-system.md`), not in the `design-lead` prompt itself — same reasoning
+as Rule 1 in `CONVENTIONS.md`: a project fact belongs where it gets corrected in the same
+commit that invalidates it, not baked into an agent that has to stay usable on a project
+that doesn't exist yet. Output section now calls out when this happened and where it was
+recorded.
+
 ## 0.7.0 — 2026-09-04
 
 **`test-selectors` skill added** — the shared `data-testid` naming scheme for locating

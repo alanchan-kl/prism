@@ -11,7 +11,7 @@
       "name": "prism",
       "description": "Six specialist personas (code analysis, design, feature implementation, QE, risk-tiered review, infra/CI) plus the shared rubrics they run on: risk tiers, visual reporting, responsive/platform matrix, test selectors, and the project-playbook standard.",
       "source": "./plugins/prism",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "category": "development",
       "author": {
         "name": "Alan Chan",
