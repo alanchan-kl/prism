@@ -56,9 +56,13 @@ Two things deliberately live *outside* this repo:
 Skills are usable directly from the main session — you do not have to delegate to get
 the rubric. That is deliberate; see [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md).
 
-**Command** — `/prism:onboard [project path]`. The only one, because it is the only
-multi-step procedure. To reach a persona, just ask normally — the router picks from the
-project's `CLAUDE.md` routing table — or force one with `@agent-prism:<name>`.
+**Commands** — `/prism:onboard [project path]` sets up a new project for prism: playbook,
+routing file, index refresh. `/prism:deliver [requirement]` runs the four-stage,
+human-gated build pipeline — design, build, QE + ship verdict, deploy advice — on a text
+brief, an image/PDF, or a URL, for a new project or a feature on an existing one. Two
+commands, because they are the only two multi-step procedures. To reach a persona
+directly, just ask normally — the router picks from the project's `CLAUDE.md` routing
+table — or force one with `@agent-prism:<name>`.
 
 ## Adding a project
 

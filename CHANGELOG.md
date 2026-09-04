@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.9.0 — 2026-09-04
+
+**`/prism:deliver [requirement]` added** — the second command, and the first that is a
+pure delegation orchestrator rather than main-session work. Takes a text brief, an
+image/PDF path, or a URL describing a new project or a feature/improvement on an existing
+one, and drives it through four gated stages, one chat turn at a time:
+
+- **Design** — full gate (proposed architecture, stack choices researched against current
+  practice, module boundaries, tradeoffs, open questions) only for a brand-new project or
+  a change spanning more than ~2-3 independent modules; a small, contained feature skips
+  this gate entirely and relies on `feature-builder`'s own lightweight architecture step.
+  `design-lead` pairs in at this stage too, not just Stage 2, whenever there's real
+  UI/visual surface — early direction on layout and theme, not implementation yet.
+- **Feature build** — `feature-builder` for logic, plus `design-lead` in parallel when
+  there's real UI surface and the two scopes don't overlap.
+- **QE + ship verdict**, folded into one gate — `qe-strategist` for the coverage matrix,
+  gap-fill and fixes, then `risk-auditor` for an independent Ship/Ship-with-caveats/Hold
+  verdict, combined into a single artifact rather than two. A Hold loops back to the
+  build stage instead of proceeding, once the user confirms.
+- **Deploy advice** — `infra-ops`'s existing plan format (diffs, commands, rollback,
+  risk-tiers), advisory only; it already refuses to run anything mutating, so the command
+  doesn't re-state that constraint.
+
+Every stage's artifact follows `prism:visual-report`'s Tier 2 static-Artifact shape and
+report layout by default, escalating to Tier 3 only if a single stage's own scope trips
+that skill's interactive criteria. Fan-out beyond one delegate per stage requires a
+concrete test — 3+ independent, non-state-sharing modules — never "for thoroughness." The
+command never advances stages on silence: it waits for the user's actual reply after
+every gate, including a Hold.
+
+Introduces no new personas or skills — pure orchestration over the existing six agents,
+relying on `visual-report`, `risk-tiers`, and `project-playbook` exactly as each delegate
+already invokes them on its own.
+
+README command list and both manifest versions updated.
+
 ## 0.8.0 — 2026-09-04
 
 **`design-lead` gains a greenfield path.** Its "read the existing design language before
