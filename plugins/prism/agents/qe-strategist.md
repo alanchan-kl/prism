@@ -4,6 +4,7 @@ description: Plans, writes and fixes automated tests, and finds what isn't cover
 disallowedTools: Agent
 skills:
   - prism:risk-tiers
+  - prism:test-selectors
 model: sonnet
 effort: high
 color: green
@@ -63,6 +64,13 @@ Rules that keep it honest:
   Each test sets up and tears down what it needs.
 - **Wait for conditions, never for time.** A fixed sleep is a future flake.
 - **One reason to fail per test**, with a name that says what broke.
+
+**Locating elements in a Playwright e2e test:** follow `prism:test-selectors` —
+`getByTestId` against the shared naming scheme, not text/CSS/XPath. If an element the
+test needs has no `data-testid`, add it to the component's source yourself, in the same
+scheme, rather than writing a brittle selector around the gap. Say so explicitly in your
+report (file, line, testid added) — this is the one case where closing a test gap means
+touching application code, not just the test file.
 
 ## Fixing failures
 

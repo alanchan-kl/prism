@@ -13,8 +13,8 @@ exactly one of these boxes — nothing is duplicated.
 ```mermaid
 graph LR
   You["you ask<br/>for something"] --> CM["CLAUDE.md<br/><i>1 per project</i>"]
-  CM --"routes to"--> P["persona<br/><i>5 agents</i>"]
-  P --"preloads"--> S["rubric<br/><i>4 skills</i>"]
+  CM --"routes to"--> P["persona<br/><i>6 agents</i>"]
+  P --"preloads"--> S["rubric<br/><i>5 skills</i>"]
   P --"invokes"--> PB["project playbook<br/><i>1 per project</i>"]
   S --"how to judge it"--> Out["the work"]
   PB --"facts about<br/>this codebase"--> Out
@@ -38,6 +38,7 @@ Two things deliberately live *outside* this repo:
 |---|---|---|
 | `code-analyst` | Explains how existing code works and diagrams it. Read-only, descriptive. | sonnet |
 | `design-lead` | Layout and UI quality across web-responsive, iOS and Android. Writes code, verifies at real widths. | opus |
+| `feature-builder` | Implements application and business-logic features and bug fixes. Decides the approach, writes the code, runs the existing test suite as a sanity check. | opus |
 | `qe-strategist` | Coverage matrix, risk-ranked gaps, test authoring and fixing. | sonnet |
 | `risk-auditor` | Judges finished work, tiers every risk T0–T3, ends with a ship/hold verdict. Read-only, evaluative. | opus |
 | `infra-ops` | CI/CD integration plans and infra diagnosis. Writes config, **runs nothing mutating**. | sonnet |
@@ -49,6 +50,7 @@ Two things deliberately live *outside* this repo:
 | `risk-tiers` | The T0–T3 severity ladder, per-finding fields, verdict format |
 | `visual-report` | When a diagram earns its place and which form answers which question |
 | `responsive-matrix` | Web breakpoints, touch targets, safe areas, iOS/Android divergences |
+| `test-selectors` | The `data-testid` naming scheme `feature-builder` writes and `qe-strategist` locates elements by |
 | `project-playbook` | The standard for a project's own `SKILL.md` |
 
 Skills are usable directly from the main session — you do not have to delegate to get

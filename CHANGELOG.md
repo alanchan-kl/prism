@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.7.0 — 2026-09-04
+
+**`test-selectors` skill added** — the shared `data-testid` naming scheme for locating
+UI elements in Playwright e2e tests, keyed by element type (`button-`, `input-`,
+`label-`, `radio-`, `checkbox-`, `select-`, `toggle-`, `link-`, `tab-`, `modal-`,
+`menu-`, `status-`, `row-`, `card-`, `section-`). Closes a gap between the two personas
+that touch UI from opposite ends: `feature-builder` was writing components with no
+guaranteed test hook, and `qe-strategist` had no rule for what selector to look for or
+what to do when one was missing.
+
+- `feature-builder` now preloads it and tags interactive UI with a testid at build time,
+  as its own step — not a follow-up — and reports what it added.
+- `qe-strategist` now preloads it alongside `risk-tiers`, locates elements via
+  `getByTestId` first, and — this is the new part — is explicitly authorized to add a
+  missing testid straight to the component source, in scheme, rather than writing a
+  brittle selector around the gap. The one case where closing a test gap means touching
+  application code, and it must say so in its report.
+- Either persona finding a testid that doesn't match the scheme renames it in place
+  rather than adding a second one.
+
+README roster, diagram skill count (4 → 5) and skills table updated.
+
+## 0.6.0 — 2026-09-04
+
+Roster grows to six.
+
+**`feature-builder` added** — implements application and business-logic features and bug
+fixes end to end: decides the structural approach, writes the code, then runs the
+project's existing test suite as a self-verification sanity check. `opus`/high,
+`disallowedTools: Agent`, no preloaded skill. It does not author new tests or judge
+coverage — that stays `qe-strategist`'s job — and it does not render a ship/hold
+verdict on finished work — that stays `risk-auditor`'s.
+
+Justified the same way as `qe-strategist`: isolation on long implementation runs, no
+new skill. The "reuse existing patterns, don't over-engineer" discipline it leans on is
+already covered by the harness's own system instructions; a rubric skill that only
+restated that would be redundant.
+
+Routing lines added to both `spectra/CLAUDE.md` and `portfolio/CLAUDE.md`. README
+roster table, diagram and agent count updated to six.
+
 ## 0.5.1 — 2026-08-20
 
 Fixes from an architecture review against `risk-tiers`.

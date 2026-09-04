@@ -26,6 +26,7 @@ Applied to the current roster:
 | `risk-auditor` | Restriction (`disallowedTools: Write, Edit`) + fresh-eyes context + `opus`/`xhigh` |
 | `design-lead` | Extra tools (browser) + `opus`; expertise is in `responsive-matrix` |
 | `qe-strategist` | Isolation on long authoring runs; expertise is in the project playbook + `risk-tiers` |
+| `feature-builder` | Isolation on long implementation runs; expertise is in the project playbook, same shape as `qe-strategist` |
 | `infra-ops` | Isolation + a deny-list; expertise is knowledge, so it leans on skills |
 
 The last three are honestly borderline. That is fine **because** their expertise sits in
