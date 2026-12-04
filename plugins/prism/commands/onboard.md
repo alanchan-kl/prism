@@ -12,9 +12,9 @@ project, and a subagent would hand back a summary you'd have to re-derive.
 
 ## 1. Check what's already there
 
-Look for `<project>/.claude/skills/*/SKILL.md` and `<project>/CLAUDE.md`. If a playbook
-already exists, **do not overwrite it** — audit it against the standard instead (step 2
-covers this) and report what's missing.
+Look for `<project>/.claude/skills/*/SKILL.md`, `<project>/AGENTS.md`, `<project>/CLAUDE.md`,
+and `<project>/.agents/skills.json`. If a playbook already exists, **do not overwrite it** —
+audit it against the standard instead (step 2 covers this) and report what's missing.
 
 ## 2. Learn the standard, then explore
 
@@ -45,11 +45,30 @@ If the core runs past ~80 lines, split the deep subsystem detail into
 Leave the "Verified state" section honest — say what you actually confirmed and date it.
 If you couldn't run anything, say that rather than implying green.
 
+Also add `<project>/.agents/skills.json` pointing to `.claude/skills` so Antigravity
+(Gemini) loads the exact same playbook live with zero duplication:
+
+```json
+{
+  "entries": [
+    { "path": ".claude/skills" }
+  ]
+}
+```
+
 ## 4. Write the routing file
 
-`<project>/CLAUDE.md`. Copy the shape from an existing project's, and reorder so the
+`<project>/AGENTS.md`. Copy the shape from an existing project's, and reorder so the
 persona most relevant to this project leads. **Routing only** — no project facts, or it
 duplicates the playbook and the two drift apart.
+
+Then write `<project>/CLAUDE.md` as a 1-line import:
+
+```markdown
+@AGENTS.md
+```
+
+Both Antigravity and Claude Code now read the single routing file with nothing duplicated.
 
 ## 5. Refresh the index
 

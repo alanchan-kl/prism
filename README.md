@@ -117,6 +117,21 @@ claude plugin validate "C:\Users\Alan Chan\Workspace\prism\plugins\prism" --stri
 Local marketplaces default to auto-update **off**; refresh manually with
 `/plugin marketplace update prism`.
 
+## Syncing to Antigravity (Gemini)
+
+`plugins/prism/` remains the single source of truth — never hand-edit the generated
+Antigravity copy under `~/.gemini/config/plugins/prism/`.
+
+```bash
+node scripts/sync-antigravity.mjs                 # compile plugins/prism -> ~/.gemini/config/plugins/prism
+node scripts/sync-antigravity.mjs --check         # exit non-zero if out of sync
+node scripts/sync-antigravity.mjs --install-hook  # auto-sync after every local git commit
+```
+
+Project repos stay single-source across both tools via two zero-copy pointers:
+- `<project>/AGENTS.md` holds the routing table, and `<project>/CLAUDE.md` imports it with `@AGENTS.md`.
+- `<project>/.agents/skills.json` points to `.claude/skills` so both tools load the same playbook live.
+
 ## Layout
 
 ```

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.10.0 — 2026-12-05
+
+**Cross-agent single-source support (Claude Code + Antigravity/Gemini).** `plugins/prism/`
+remains the sole authored source of truth, with zero duplicate maintenance across tools:
+
+- **`scripts/sync-antigravity.mjs` added** — zero-dependency Node script compiling
+  `plugins/prism/` into `~/.gemini/config/plugins/prism/`: copies all skills verbatim,
+  wraps commands (`deliver`, `onboard`) into skills (`prism-deliver`, `prism-onboard`),
+  translates only agent YAML frontmatter to Antigravity's native subagent schema
+  (preserving tool restrictions like `risk-auditor`'s read-only policy), and emits a
+  generated `rules/AGENTS.md` guardrail pointing back to this repo. Supports `--check`
+  and `--install-hook` (local `.git/hooks/post-commit` auto-sync).
+- **`/prism:onboard` updated** — writes project routing to `AGENTS.md` with a 1-line
+  `CLAUDE.md` (`@AGENTS.md`) import and adds `.agents/skills.json` pointing to
+  `.claude/skills` so project playbooks load live in both tools with zero copies.
+
+README and both manifest versions updated.
+
 ## 0.9.0 — 2026-09-04
 
 **`/prism:deliver [requirement]` added** — the second command, and the first that is a
