@@ -14,7 +14,7 @@ exactly one of these boxes — nothing is duplicated.
 graph LR
   You["you ask<br/>for something"] --> CM["CLAUDE.md<br/><i>1 per project</i>"]
   CM --"routes to"--> P["persona<br/><i>6 agents</i>"]
-  P --"preloads"--> S["rubric<br/><i>5 skills</i>"]
+  P --"preloads"--> S["rubric<br/><i>7 skills</i>"]
   P --"invokes"--> PB["project playbook<br/><i>1 per project</i>"]
   S --"how to judge it"--> Out["the work"]
   PB --"facts about<br/>this codebase"--> Out
@@ -51,18 +51,24 @@ Two things deliberately live *outside* this repo:
 | `visual-report` | When a diagram earns its place and which form answers which question |
 | `responsive-matrix` | Web breakpoints, touch targets, safe areas, iOS/Android divergences |
 | `test-selectors` | The `data-testid` naming scheme `feature-builder` writes and `qe-strategist` locates elements by |
-| `project-playbook` | The standard for a project's own `SKILL.md` |
+| `project-playbook` | The standard for a project's own `SKILL.md` (including its Mechanical Gate commands) |
+| `spec-contract` | Stage 0 falsifiable spec format — goal, numbered acceptance criteria (`AC-1..AC-N`), non-goals, edge cases |
+| `factory-blueprints` | Stack-agnostic greenfield baselines across `web-saas`, `static-site`, `mobile-app`, and `api-service` (`references/`) |
 
 Skills are usable directly from the main session — you do not have to delegate to get
 the rubric. That is deliberate; see [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md).
 
 **Commands** — `/prism:onboard [project path]` sets up a new project for prism: playbook,
-routing file, index refresh. `/prism:deliver [requirement]` runs the four-stage,
-human-gated build pipeline — design, build, QE + ship verdict, deploy advice — on a text
-brief, an image/PDF, or a URL, for a new project or a feature on an existing one. Two
-commands, because they are the only two multi-step procedures. To reach a persona
-directly, just ask normally — the router picks from the project's `CLAUDE.md` routing
-table — or force one with `@agent-prism:<name>`.
+routing file (`AGENTS.md` + `CLAUDE.md`), `.agents/skills.json`, and index refresh.
+`/prism:deliver [requirement]` runs the Software Factory pipeline — Stage 0 Spec Contract,
+Design (when scope earns it), isolated Build (`feat/<slug>`) + Mechanical Gate, QE +
+independent Ship/Hold verdict, Deploy advice, and post-Hold Retro — on a text brief,
+image/PDF, URL, or `resume <slug>`. Defaults to **Smart Hybrid** autonomy (pauses on Spec,
+Design, Final Review, and Deploy; auto-loops Build → Mechanical Gate → QE/Audit up to 2
+retries), with `interactive` and `autopilot` overrides and persistent gitignored state in
+`.prism/runs/<slug>/`. Two commands, because they are the only two multi-step procedures.
+To reach a persona directly, just ask normally — the router picks from the project's
+routing table — or force one with `@agent-prism:<name>`.
 
 ## Adding a project
 

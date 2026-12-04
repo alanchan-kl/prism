@@ -1,189 +1,189 @@
 ---
-description: Run a requirement through prism's 4-stage, human-gated pipeline — design, build, QE + ship verdict, deploy advice
-argument-hint: [requirement — text brief, path to an image/PDF, or a URL]
+description: Run a requirement through prism's Software Factory pipeline — Stage 0 Spec Contract, Design, isolated Build + Mechanical Gate, QE + Ship Verdict, and Deploy Advice with persistent .prism/runs/ state and Smart Hybrid autonomy
+argument-hint: [requirement — text brief, path to an image/PDF, URL, or "resume <slug>"; optional mode: interactive | autopilot]
 ---
 
-Deliver a requirement end to end through prism's golden-standard pipeline: design (when
-the scope earns it), build, verify, and deploy advice — approved by you at every stage.
+Deliver a requirement end to end through prism's stack-agnostic Software Factory pipeline:
+lock a falsifiable spec, design (when scope earns it), build on an isolated branch, pass
+the deterministic Mechanical Gate, verify with QE + independent risk audit, and produce
+deploy advice.
 
-Requirement: $ARGUMENTS — a text brief, a path to an image or PDF, or a URL. If it's a
-path, read it directly. If it's a URL, fetch it. Otherwise treat the text itself as the
-brief. It describes either a brand-new project or an improvement/feature on an existing
-one — work out which before Stage 1 (see below).
+Requirement: $ARGUMENTS — a text brief, a path to an image or PDF, a URL, or `resume <slug>`
+to pick up an existing run. If it's a path, read it directly. If it's a URL, fetch it.
+Otherwise treat the text itself as the brief.
 
-This command is the opposite framing from `/prism:onboard`: onboard avoids delegating
-because a human needs the full picture; here the whole value is running specialist
-personas whose isolated context is exactly the point (`docs/CONVENTIONS.md` Rule 2). You
-will invoke `feature-builder`, `design-lead`, `qe-strategist`, `risk-auditor`, `infra-ops`,
-and — for Stage 1 on an existing project only — `code-analyst`, via the Agent tool.
-Nothing here is a new persona or a new skill; this file is pure orchestration over the
-existing six agents.
+This command is pure orchestration over prism's six specialist personas (`code-analyst`,
+`design-lead`, `feature-builder`, `qe-strategist`, `risk-auditor`, `infra-ops`) and its
+shared skills (`spec-contract`, `factory-blueprints`, `visual-report`, `risk-tiers`,
+`project-playbook`). Nothing project-specific belongs in this file (Rule 1) — it runs
+unchanged on any repo or greenfield idea across web, static, mobile, and API profiles.
 
-This runs across multiple chat turns, not in one pass. State carries naturally in the
-conversation — you don't need extra bookkeeping to remember what was approved.
+## Autonomy modes
 
-## Never advance without an explicit go-ahead
+Pick the mode from the user's request; default to **Smart Hybrid**:
 
-After you present a stage's artifact, stop. Literally stop generating and wait for the
-user's next chat message. Silence is not approval, and neither is your own sense that a
-stage went well. A plain "approved, continue" or a piece of feedback is enough — no
-special syntax, no Artifact-comment thread, no Plan Mode. This applies uniformly,
-including when a stage's own outcome would send you backward (a Stage 3 Hold still waits
-for the user's word before you touch anything).
+| Mode | Human Pause Gates (must stop and wait) | Automated middle |
+|---|---|---|
+| **Smart Hybrid** *(default)* | Stage 0 Spec → Stage 1 Design *(when run)* → Stage 3 Final Review → Stage 4 Deploy Advice | Stage 2 Build → Mechanical Gate → Stage 3 QE + Risk Audit, with up to **2 auto-fix retries** on gate failure or `Hold` |
+| **`interactive`** | Every stage (0, 1, 2, 3, 4), including after Stage 2 Build | No auto-loop on `Hold` — waits for user confirmation first |
+| **`autopilot`** | Stage 0 Spec → Stage 3 Final Review → Stage 4 Deploy Advice | Runs Design (if needed) → Build → Mechanical Gate → QE + Risk Audit automatically (up to 2 retries) |
 
-## One delegate per stage; fan out only when scopes genuinely don't overlap
+### Never advance past a Human Gate on silence
 
-Default to exactly one delegate per stage (two for Stage 2 when there's real UI surface —
-see below, that pairing is cross-specialty, not fan-out-for-thoroughness). Run multiple
-parallel same-specialty delegates — e.g. two `feature-builder` calls instead of one —
-only when both hold:
+After presenting any Human Gate artifact, stop and wait for the user's reply. Silence is
+not approval. A plain "approved", "proceed", or specific feedback is enough.
 
-- the requirement spans 3 or more independent modules or feature areas, and
-- those areas share no state, data, or call path with each other
+## Persistent factory state (`.prism/runs/<slug>/`)
 
-A new project with a separate auth service, billing service, and notifications service
-that don't call into each other qualifies. A CRUD feature with a form and a list view
-does not — that's one module with two facets. When in doubt, don't fan out: a wrong merge
-costs more than a longer single run.
+Persist run state on disk so any run can pause, resume across sessions, or switch cleanly
+between Claude Code and Antigravity:
 
-## You publish every artifact, not the delegate
+- Directory: `<project>/.prism/runs/<slug>/`
+- **Gitignored by default:** before writing run files, ensure `.prism/runs/` is listed in
+  the target repo's `.gitignore` (create or append if missing) so local run artifacts never
+  pollute git history.
+- Files maintained by the orchestrator:
+  - `state.json` — `{ slug, mode, kind, profile, branch, currentStage, approvedGates, retryCount, updatedAt }`
+  - `spec.md` — Stage 0 locked Spec Contract
+  - `design.md` — Stage 1 architecture & visual direction (when Stage 1 ran)
+  - `verdict.md` — Stage 3 combined coverage matrix + `risk-auditor` Ship/Hold verdict
 
-Each delegate reports back in text; you turn that report into the gate artifact, in the
-main session. `risk-auditor` and `infra-ops` aren't even granted the Artifact tool, so
-routing all publishing through you keeps the mechanism identical regardless of which
-persona produced the content. Transcribe findings as given — don't soften a verdict or a
-risk finding when moving it into the artifact.
+If invoked with `resume <slug>` (or if an unfinished run exists for the same topic), read
+`state.json` and the saved markdown files and resume from `currentStage` without repeating
+already-approved gates.
 
-Follow `prism:visual-report` for all of them:
-- **Tier 2 (static Artifact)** by default. These are one-time approval documents combining
-  a diagram with a table the reader must cross-reference — visual-report's own explicit
-  Tier-2 trigger.
-- **Tier 3 (interactive)** only if a single stage's own scope trips visual-report's
-  Tier-3 criteria (past ~25 nodes / ~40 rows, many independent entry points). Don't
-  default to interactive — these are one-shot approval docs, not references people return
-  to, and interactivity costs more to build correctly.
-- **Report layout**, every time: the answer in 1-2 sentences, the diagram, a walkthrough
-  keyed to the diagram with `file:line` references, then what the stage did not cover.
-- **Diagram form** per visual-report's question-to-form table: module-boundary or
-  dependency questions get `graph LR`; ordering across delegates or components gets
-  `sequenceDiagram`. The QE coverage matrix and the risk findings stay as a table and a
-  list respectively inside the artifact — don't force them into the diagram.
+## Delegation & artifact rules
 
-Every delegate already invokes the target project's own playbook skill as its first
-step, so it already has that project's stack, test setup and conventions. Don't
-re-explain project facts to it, and don't put any in this file (Rule 1) — this command
-must run unchanged on a project that doesn't exist yet.
+- **One delegate per stage; fan out only when scopes genuinely don't overlap.** Pair
+  `feature-builder` + `design-lead` in Stage 2 when real UI surface exists. Fan out
+  multiple same-specialty builders only when the requirement spans 3+ independent modules
+  sharing no state, data, or call path — and isolate parallel writers in separate git
+  worktrees/branches so diffs never collide.
+- **You publish every gate artifact, not the delegate.** Delegates report back in text;
+  you write `.prism/runs/<slug>/*.md` and present the gate artifact following
+  `visual-report` (Tier 2 static artifact by default; Tier 3 interactive only when scope
+  trips Tier-3 criteria; always: 1–2 sentence answer → diagram → walkthrough with
+  `file:line` → what was not covered). Transcribe risk verdicts verbatim.
+- Every delegate reads the target repo's own playbook skill first — do not duplicate repo
+  facts into prompts.
 
-## 1. Orient
+## 0. Orient & Stage 0 — Spec Contract (always)
 
-Work out two things before Stage 1:
+1. **Orient:**
+   - **Resume or new run?** Check `<project>/.prism/runs/` if resuming.
+   - **Greenfield or existing repo?** No codebase to extend, or brief describes a new
+     project from scratch → `greenfield`. Otherwise → `existing`.
+   - **Onboarded?** On an existing repo, check `<project>/.claude/skills/*/SKILL.md` and
+     `<project>/AGENTS.md` (or `CLAUDE.md`). If missing, mention once that `/prism:onboard`
+     would help, then continue.
+2. **Draft Spec Contract:** Invoke `spec-contract`. Read existing entry points/playbook
+   first so you never ask questions the code already answers. Produce:
+   - Goal, Profile (`web-saas` | `static-site` | `mobile-app` | `api-service` | `other`),
+     and target branch `feat/<slug>`
+   - 3–7 numbered, falsifiable acceptance criteria (`AC-1` .. `AC-N`)
+   - Explicit non-goals, edge cases/failure modes, and any genuine open questions
+3. Save to `.prism/runs/<slug>/spec.md` and initialize `state.json`.
+4. **Human Gate 0:** Present the Spec Contract (concise inline summary or Tier 2 artifact)
+   and **stop** until approved.
 
-- **New project or existing one?** No codebase to extend, or the brief explicitly
-  describes something from scratch → new. Otherwise → existing.
-- **Has the existing project been onboarded to prism?** Look for
-  `<project>/.claude/skills/*/SKILL.md` and `<project>/CLAUDE.md`. If neither exists,
-  every delegate below still works, just with less context — mention once that
-  `/prism:onboard` would help, but don't run it yourself; that's a separate, explicit
-  command.
+## 1. Stage 1 — Design (greenfield or 3+ modules)
 
-## 2. Stage 1 — Design (skip when the change is small and contained)
+Run Stage 1 when **either**:
+- `kind === "greenfield"`, or
+- the change spans more than 2–3 independent modules or reshapes architectural boundaries.
 
-Run the full gate when **either**:
-- this is a brand-new project, or
-- the change touches more than about 2-3 independent modules or architectural
-  boundaries (a new service, a new data store, or anything that reshapes how existing
-  pieces talk to each other)
+**Skip Stage 1** for a small, contained feature or bug fix (`feature-builder`'s own
+lightweight architecture step covers it). State in one line why Stage 1 was skipped, record
+it in `state.json`, and move directly to Stage 2.
 
-**Skip the gate entirely** — go straight to Stage 2 — for a small, contained feature or
-bug fix. `feature-builder`'s own prompt already carries a lightweight "Architecture
-decisions" step for exactly this case (state the approach and its tradeoff in a sentence
-or two before writing code); a second, heavier gate on top of that is overhead for no new
-judgment. If you skip it, say so in one line — name which side of the test it failed —
-then move straight to Stage 2 without stopping.
+When Stage 1 runs:
+1. **Greenfield only** — invoke `factory-blueprints` and load the single matching profile
+   reference (`web-saas.md`, `static-site.md`, `mobile-app.md`, or `api-service.md`) for
+   structural hygiene, Mechanical Gate setup, and `spectra` verification fit.
+2. **Existing project only** — delegate to `code-analyst` for a read-only survey of what
+   exists today and what the change touches.
+3. **Real UI/visual surface only** — delegate to `design-lead` (in parallel with step 2
+   when both apply) for proposal-level layout, visual direction, and responsive strategy.
+   Skip for backend/CLI-only (`api-service`) requirements.
+4. **Synthesize in the main session** — research current market-standard practice via web
+   search (not stale recall), combine with `code-analyst` / `design-lead` / blueprint
+   inputs into `.prism/runs/<slug>/design.md`: stack choices + reasoning, module
+   boundaries, real tradeoffs, and open questions.
+5. Publish the Stage 1 artifact (`graph LR` of module boundaries + key tradeoffs).
+   - In **Smart Hybrid** and **`interactive`**: **stop** for Human Gate 1.
+   - In **`autopilot`**: record `design.md` and proceed to Stage 2.
 
-When the gate does run:
-1. **Existing project only** — delegate to `code-analyst`: "what does this area of the
-   system look like today, and what would this change need to touch." Plain descriptive
-   survey, read-only, no opinion. Wait for it to return. Skip this for a new project —
-   there is nothing to survey.
-2. **Real UI/visual surface only** — delegate to `design-lead`, in parallel with step 1
-   when both apply, for early visual and UX direction: the layout approach, a look
-   consistent with the project's theme, and the responsive strategy — proposal-level
-   input, not implementation, since that's Stage 2's job. "Market standard top tier,
-   relevant to the theme" is exactly `design-lead`'s domain wherever there's a
-   user-facing surface, the same reason it pairs with `feature-builder` in Stage 2 — a
-   backend-only requirement (a script, a CLI, an internal API with no UI) skips this.
-3. **You**, in the main session — not a delegate, because no persona on the roster owns
-   "propose a system architecture from research" — research current market-standard
-   practice relevant to the requirement's theme (WebSearch/WebFetch, not recall), then
-   synthesize that research with `code-analyst`'s survey (if any) and `design-lead`'s
-   visual direction (if any) into one proposed architecture: stack choices with the
-   reasoning, module boundaries, the real tradeoffs considered, and open questions for
-   the user.
-4. Publish the Stage 1 artifact (a `graph LR` of the proposed module boundaries is the
-   usual diagram; include `design-lead`'s direction as its own short section when it
-   ran) and stop.
+## 2. Stage 2 — Isolated Build + Mechanical Gate
 
-## 3. Stage 2 — Feature build
+1. **Branch isolation:** Before writing code in an existing git repo (or after initializing
+   a greenfield repo), switch to or create `feat/<slug>`. Never write factory edits
+   directly onto `main` or `master`.
+2. **Build:** Delegate to `feature-builder` (and `design-lead` in parallel when real UI
+   surface exists), pointing each delegate to `.prism/runs/<slug>/spec.md` (and
+   `design.md` if present) so implementation maps directly to `AC-1..AC-N`.
+   - On greenfield projects, ensure the Universal Greenfield Baseline from
+     `factory-blueprints` is created (`.gitignore` with `.prism/runs/`, `AGENTS.md`,
+     `CLAUDE.md` importing `@AGENTS.md`, `.agents/skills.json`, project playbook with a
+     **Mechanical gate** block).
+3. **Mechanical Gate (runs BEFORE `risk-auditor`):**
+   - Read the repo's deterministic verify commands from its project playbook (typically:
+     typecheck → lint → unit tests → build). If no playbook exists, derive them from the
+     project manifest.
+   - Run every check and capture exact exit status and output.
+   - **If any check fails:**
+     - In **Smart Hybrid** / **`autopilot`**: if `retryCount < 2`, increment `retryCount`
+       in `state.json`, pass the exact failure output back to `feature-builder` /
+       `design-lead` to fix, and re-run the Mechanical Gate without waking `risk-auditor`.
+       If retries are exhausted, stop and escalate to the user with the failure log.
+     - In **`interactive`**: include the failure output in the Stage 2 artifact and stop.
+4. **Gate check:**
+   - In **`interactive`**: publish the Stage 2 artifact (what changed and why per module,
+     diff overview, Mechanical Gate results, UI screenshots) and **stop**.
+   - In **Smart Hybrid** / **`autopilot`**: record Stage 2 outputs in `state.json` and
+     continue directly into Stage 3.
 
-Delegate to `feature-builder` for the backend/logic implementation. If the work has real
-UI/layout surface — a new or changed screen, layout, styling, or responsive behaviour —
-also delegate to `design-lead`, and run both together via the Agent tool: their scopes
-(logic vs. layout) don't overlap, so this is the cross-specialty pairing, not the
-same-specialty fan-out from the rule above.
+## 3. Stage 3 — QE + Ship Verdict (Sequential)
 
-If the scope test from the fan-out rule is met (3+ independent, non-state-sharing
-modules), dispatch one `feature-builder` — plus one `design-lead` where relevant — per
-independent module, in parallel, rather than one delegate covering all of them serially.
+Run sequentially so `risk-auditor` reviews finished work including all new/updated tests:
 
-Wait for every delegate to return, then publish the Stage 2 artifact: what changed and
-why per module, attributed to whichever delegate reported it; a file/diff overview; and
-screenshots for any UI work `design-lead` verified. Stop.
+1. **Delegate to `qe-strategist`:**
+   - Build a coverage matrix explicitly mapped to `AC-1..AC-N` from `spec.md`.
+   - Fill coverage gaps, write missing tests, fix any test broken by Stage 2, and note
+     which black-box flows fit the `spectra` verification bench (Playwright / API /
+     Maestro / k6) where applicable.
+   - Re-run the Mechanical Gate if tests or fixtures changed.
+2. **Delegate to `risk-auditor`:**
+   - Fresh-eyes, strictly read-only audit over Stage 2 + Stage 3 diffs against `spec.md`.
+   - Returns `risk-tiers` (T0–T3) findings, verbatim `Ship` / `Ship-with-caveats` / `Hold`
+     verdict, and the smallest path to Ship.
+3. Save the combined report to `.prism/runs/<slug>/verdict.md`.
+4. **Auto-fix loop on `Hold` (Smart Hybrid / `autopilot` only):**
+   - If the verdict is `Hold` and `retryCount < 2`: increment `retryCount` in `state.json`,
+     route the named T0/T1 findings back to Stage 2 (`feature-builder` / `design-lead`),
+     re-run the Mechanical Gate, then re-run **both** `qe-strategist` and `risk-auditor`
+     fresh.
+   - Do **not** auto-loop past 2 retries; escalate cleanly to the user with all findings.
+5. **Human Gate 2 (Final Review):** Publish one combined artifact containing:
+   - What was built and why (module summary + diff overview + UI screenshots if any)
+   - Mechanical Gate status + retry history (if any loops ran)
+   - `qe-strategist` AC coverage matrix + gaps
+   - `risk-auditor` findings + verbatim verdict + smallest path to Ship
+   **Stop** and wait for approval (or direction if still `Hold` / unacceptable T1 caveat).
 
-## 4. Stage 3 — QE + ship verdict (one gate, two delegates, run in sequence)
+## 4. Stage 4 — Deploy Advice (advisory only)
 
-Sequential, not parallel: `risk-auditor`'s value is fresh eyes on *finished* work, which
-includes whatever `qe-strategist` adds or fixes — it must run second, over the state
-`qe-strategist` leaves behind.
+Delegate to `infra-ops` for a numbered hosting/CI/rollout plan with exact commands,
+rollback per step, and `risk-tiers` assessment. `infra-ops` never runs mutating deploy
+commands — do not ask it to. Publish the Stage 4 artifact and **stop** for Human Gate 3.
 
-1. Delegate to `qe-strategist`: coverage matrix, gap-fill, write the missing tests, and
-   fix any existing test that Stage 2 broke. It already invokes the target project's own
-   playbook skill first, so it already knows that project's test stack and conventions —
-   this holds for any project, including one like spectra with its own test-stack
-   playbook; nothing project-specific belongs in this instruction.
-2. Once it returns, delegate to `risk-auditor` for an independent Ship / Ship-with-caveats
-   / Hold verdict on the finished work — Stage 2's implementation plus Stage 3's own test
-   changes.
-3. Combine both into **one** artifact — a deliberate cost-saving fold, not an oversight:
-   the coverage matrix and gaps (from `qe-strategist`) plus the risk-tiers findings, the
-   verdict, and the "smallest path to Ship" line (from `risk-auditor`), reproduced
-   verbatim per `prism:risk-tiers` — don't reword the verdict language, that's Rule 3
-   (one severity scheme).
+## 5. Closeout & Factory Retro
 
-Publish, then stop.
+Once Stage 4 is approved (or skipped by the user for local-only changes), close with a
+concise chat summary tying together `spec.md`, branch `feat/<slug>`, approved decisions,
+final Ship verdict, and deploy plan status.
 
-**If the verdict is Hold, or Ship-with-caveats carrying a T1 the user won't accept:** say
-so plainly in the artifact and wait — do not loop back on your own read of the situation.
-Once the user replies confirming they want it fixed, go back to Stage 2 with the named
-findings as the brief for `feature-builder`/`design-lead`, then re-run the **entire**
-Stage 3 fold-in fresh — both delegates again, since `risk-auditor` must judge the new
-state, not the old one — and present a new gate. Repeat until the verdict clears.
-
-## 5. Stage 4 — Deploy advice (advisory only)
-
-Delegate to `infra-ops` for a hosting/CI plan. It already refuses to run anything
-mutating as a hard constraint baked into its own prompt — don't restate, re-derive, or
-soften that here, and don't ask it to run a deploy.
-
-Take its existing output format as-is — numbered plan, exact file contents/diffs, exact
-commands to run, rollback per step, risk-tiers assessment — and render it as the Stage 4
-artifact in HTML, following the same visual-report tier and layout rules as every other
-stage. Stop.
-
-## 6. Report
-
-Once Stage 4 is approved, close with a short summary in the chat — not a new artifact —
-tying together what was approved at each stage: the design decision if Stage 1 ran, what
-was built and by which delegate(s), the ship verdict, and the deploy plan's status. This
-is the one point in the pipeline where you don't stop and wait, because there is no
-further stage to gate.
+**Lightweight Retro (only when friction occurred):** If this run hit a `Hold` verdict or
+failed the Mechanical Gate on a non-trivial trap, add a 2-line **Factory Retro** proposing
+one concrete permanent upgrade (a lint rule, a gotcha in the project playbook, a `spectra`
+test pattern, or a `prism` rubric bullet) and ask if the user wants it applied — never
+mutate `prism` or playbooks silently.

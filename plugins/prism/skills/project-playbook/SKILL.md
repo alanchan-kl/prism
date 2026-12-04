@@ -35,7 +35,9 @@ Fixed, so any playbook can be skimmed the same way:
    people get wrong about opening or running it.
 2. **Stack** — a table of layer → tool → package → style. Tables beat prose here.
 3. **Repo layout** — a code-block tree, annotated. Only directories that matter.
-4. **Run** — the exact commands, copy-pasteable, in the order a newcomer needs them.
+4. **Run & Mechanical gate** — the exact commands, copy-pasteable, in the order a newcomer
+   needs them, plus a short **Mechanical gate** list (typecheck, lint, unit tests, build)
+   that `/prism:deliver` runs deterministically before `risk-auditor` reviews any change.
 5. **Adding a thing** — the numbered path for the most common change. This is the
    highest-value section and the most often missing.
 6. **Gotchas** — the mistakes already made. Each one line, each stating the *symptom*
@@ -85,10 +87,10 @@ Grade an existing playbook against these. Anything unchecked is a concrete fix.
 - [ ] `description` names the absolute root path and concrete task triggers
 - [ ] Core body under ~80 lines; anything deeper lives in `references/`
 - [ ] Sections appear in the standard order
-- [ ] Run commands are copy-pasteable and currently correct
+- [ ] Run commands and a deterministic Mechanical gate list are copy-pasteable and currently correct
 - [ ] An "adding a thing" path exists for the most common change
 - [ ] Every gotcha leads with its symptom
 - [ ] No secrets or credentials beyond throwaway public demo logins
 - [ ] Verified-state section carries a date
-- [ ] No duplication of what `CLAUDE.md` says — playbook holds project facts,
-      `CLAUDE.md` holds routing only
+- [ ] No duplication of what `AGENTS.md` / `CLAUDE.md` says — playbook holds project facts,
+      routing file holds routing only

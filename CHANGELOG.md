@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.11.0 — 2026-12-05
+
+**Software Factory upgrade for `/prism:deliver`.** Evolves prism from chat-scoped
+delegation into a stack-agnostic, resumable Software Factory across all four project
+profiles (`web-saas`, `static-site`, `mobile-app`, `api-service`) without violating Rule 1:
+
+- **`spec-contract` skill added** — Stage 0 falsifiable Spec Contract (`Goal`, `Profile`,
+  numbered `AC-1..AC-N`, `Non-Goals`, `Edge Cases`, `Open Questions`) so `feature-builder`,
+  `qe-strategist`, and `risk-auditor` all verify against one shared definition of done.
+- **`factory-blueprints` skill added** — progressive-disclosure greenfield baselines
+  (`references/web-saas.md`, `static-site.md`, `mobile-app.md`, `api-service.md`) loaded
+  only when spinning up a new project, including universal hygiene and `spectra`
+  verification hooks.
+- **`/prism:deliver` upgraded** —
+  - **Smart Hybrid autonomy (default):** pauses for human approval on Spec, Design (when
+    greenfield or 3+ modules), Final Review, and Deploy; runs Build → Mechanical Gate →
+    QE + Risk Audit automatically with up to 2 auto-fix retries before escalating. Also
+    supports explicit `interactive` and `autopilot` overrides.
+  - **Persistent gitignored run state (`.prism/runs/<slug>/`):** stores `state.json`,
+    `spec.md`, `design.md`, and `verdict.md` so runs can pause, resume (`resume <slug>`),
+    or switch between Claude Code and Antigravity mid-feature.
+  - **Branch isolation:** requires `feat/<slug>` before writing code; parallel module
+    writers use isolated worktrees/branches.
+  - **Mechanical Gate:** runs the project playbook's deterministic verify commands
+    (typecheck, lint, unit tests, build) *before* waking `risk-auditor`.
+  - **Lightweight Retro:** proposes one permanent factory/playbook improvement whenever a
+    run hits a `Hold` loop or non-trivial gate failure.
+- **`project-playbook` skill updated** — adds a standard `Mechanical gate` command list in
+  Section 4 and aligns the audit checklist with cross-agent `AGENTS.md` / `CLAUDE.md`.
+
+README and both manifest versions updated.
+
 ## 0.10.0 — 2026-12-05
 
 **Cross-agent single-source support (Claude Code + Antigravity/Gemini).** `plugins/prism/`
