@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.12.1 — 2026-12-07
+
+Lessons from shipping the portfolio's Prism HQ page, plus fixes flagged in the 0.11.0
+review.
+
+- **Antigravity sync can no longer wipe an unrelated folder.** The sync mirrors its output
+  folder exactly, so `--out ~/.gemini/config` (or any folder holding other files) would
+  have deleted everything else in it. It now writes a `.prism-generated` marker and
+  refuses (exit 2) to sync into a non-empty folder without one. Existing prism output
+  (`plugin.json` named `prism`) is adopted once and marked, so the default
+  `~/.gemini/config/plugins/prism/` and the post-commit hook keep working unchanged.
+- **`responsive-matrix`:** new *Performance on phones* section — no SVG/CSS blur filters
+  on moving scenes (WebKit re-rasterises them every frame; this was the cause of a
+  Follow-cam stutter on iPhone), skip no-op writes, settle-and-stop easing, and
+  frame-rate-independent motion for 120 Hz screens. Also: spot-check 320, treat 1024 as
+  possibly touch, enforce 44px under `pointer: coarse`, floating controls must not cover
+  what they control and hide when it scrolls away, auto-advancing demos start paused
+  under reduced motion.
+- **`plain-language`:** new *Where plain language is most often missed* — page title,
+  meta and social-preview text; text that phones cut off (key point first); and the
+  first screen (what is this, who made it) including early labels and tabs.
+- **`/prism:deliver`:** the retry budget is now explicit — 2 auto-fix rounds per run,
+  shared by the Mechanical Gate and `Hold` loops, counted once per round (not per
+  writer), each failure routed only to the writer that owns it. Parallel writers' branches
+  are merged into `feat/<slug>` before the gate runs.
+- **Licensed MIT** — `LICENSE` added and `"license": "MIT"` set in `plugin.json`. The repo was
+  public but unlicensed (all rights reserved); it is now open source.
+- **Docs:** routing lives in `<project>/AGENTS.md` (imported by `CLAUDE.md`) — README,
+  `CONVENTIONS.md` and `PROJECTS.md` updated; `scripts/reindex.mjs` now links `AGENTS.md`
+  and falls back to `CLAUDE.md`.
+
 ## 0.12.0 — 2026-12-07
 
 **`plain-language` skill added** — rewrites technical material so a non-specialist can
@@ -170,7 +201,7 @@ roster table, diagram and agent count updated to six.
 Fixes from an architecture review against `risk-tiers`.
 
 **T1 — `/prism:onboard` called a script the installed plugin doesn't contain.**
-`onboard.md` hardcoded `C:/Users/Alan Chan/Workspace/prism/scripts/reindex.mjs`, but
+`onboard.md` hardcoded an absolute path to `prism/scripts/reindex.mjs` on one machine, but
 `scripts/` sits at the repo root, outside `plugins/prism/`, so it is never copied into the
 plugin cache. Every onboard from a GitHub install — or after any folder rename — would
 have failed at step 5. It was also the only hardcoded user path in the distributable

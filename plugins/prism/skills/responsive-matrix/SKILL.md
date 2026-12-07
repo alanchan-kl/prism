@@ -21,6 +21,9 @@ thing, not because they match specific devices.
 | **1024** | Small laptop, tablet landscape | Sidebars that assume more room; fixed-width containers |
 | **1440** | Standard desktop | Content sprawling to unreadable line lengths |
 
+Also spot-check **320** (small or zoomed phones) for overflow and header collisions, and
+treat **1024 as possibly touch** (tablet landscape) — test it with `pointer: coarse`.
+
 **Non-negotiables at every width:**
 - **No horizontal page scroll.** The body must never scroll sideways. Wide things —
   tables, code blocks, diagrams — scroll *inside their own* `overflow-x: auto` container.
@@ -41,7 +44,12 @@ A layout that never needs a media query is better than one with four.
 
 Assume touch **and** pointer on the same device. Never gate functionality behind
 `:hover` — a hover-only affordance simply does not exist on a phone. Hover may enhance,
-never reveal.
+never reveal. Enforce the 44px minimum under `@media (pointer: coarse)` so dense desktop
+controls stay compact for a mouse but grow on touch.
+
+**Floating controls** (sticky docks, bottom bars, FABs) must never cover the content they
+control or explain — check what sits under them at first load. Hide them when their
+target scrolls out of view; a dock for an off-screen widget just competes with the page.
 
 ## Safe areas and system chrome
 
@@ -70,12 +78,32 @@ ported. Everything not listed here should be shared.
 | Typography | SF / Dynamic Type | Roboto / Material type scale |
 | Destructive confirm | Action sheet from bottom | Dialog, centred |
 
+## Performance on phones — animated scenes
+
+Mobile Safari (WebKit) is the usual worst case; a scene smooth in desktop Chrome can
+stutter there.
+
+- **No SVG filters (`feGaussianBlur`, `feDropShadow`) or CSS `filter: blur()` on anything
+  that moves, or inside a viewBox/camera that animates.** WebKit re-rasterises every
+  filtered element on each change. Fake glow with 1–2 wider, low-opacity copies of the
+  shape; use `box-shadow` on HTML.
+- **Do no work when nothing changes.** Skip attribute/style writes whose value is the
+  same, and let an easing camera snap and stop once it is within a small epsilon instead
+  of rewriting every frame.
+- **Make motion frame-rate independent.** Ease with elapsed time —
+  `1 - Math.pow(1 - k, dt * 60)` — not a fixed per-frame step, or 120 Hz screens (ProMotion,
+  most new Android phones) run animations at double speed.
+- Measure before and after in WebKit (Playwright ships it) at a phone viewport; desktop
+  Chrome hides this class of problem.
+
 ## Accessibility — part of layout, not a later pass
 
 - **Contrast** ≥ 4.5:1 for body text, ≥ 3:1 for large text and meaningful UI borders.
 - **Never encode meaning in colour alone** — pair with a label, icon or shape.
 - **Honour `prefers-reduced-motion`**: replace transforms and parallax with opacity
-  fades or nothing. Anything that moves on scroll needs a reduced-motion path.
+  fades or nothing. Anything that moves on scroll needs a reduced-motion path, and
+  anything that **auto-advances** (demos, carousels, simulations) starts paused with a
+  visible Play control. Turn off `scroll-behavior: smooth` there too.
 - **Honour `prefers-color-scheme`** and any explicit theme toggle; style both.
 - **Support dynamic type / user font scaling to 200%** without clipping. This is what
   breaks fixed-height buttons.

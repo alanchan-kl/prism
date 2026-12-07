@@ -58,7 +58,15 @@ already-approved gates.
   `feature-builder` + `design-lead` in Stage 2 when real UI surface exists. Fan out
   multiple same-specialty builders only when the requirement spans 3+ independent modules
   sharing no state, data, or call path — and isolate parallel writers in separate git
-  worktrees/branches so diffs never collide.
+  worktrees/branches so diffs never collide. **Merge every writer's branch into
+  `feat/<slug>` before the Mechanical Gate runs** — the gate and the auditor judge the
+  combined result, never one writer's half.
+- **Retry budget: 2 auto-fix rounds per run, shared by the Mechanical Gate loop and the
+  `Hold` loop.** A *round* is one fix pass by every writer that owns a failure, so
+  `retryCount` goes up by 1 per round — never once per writer. Route each failure only to
+  the writer whose files it names (`feature-builder` for logic, `design-lead` for UI);
+  a writer with nothing to fix is not re-run. The shared cap is deliberate: two rounds
+  that did not converge mean the spec or the approach needs a person, not a third loop.
 - **You publish every gate artifact, not the delegate.** Delegates report back in text;
   you write `.prism/runs/<slug>/*.md` and present the gate artifact following
   `visual-report` (Tier 2 static artifact by default; Tier 3 interactive only when scope
@@ -135,8 +143,9 @@ When Stage 1 runs:
    - Run every check and capture exact exit status and output.
    - **If any check fails:**
      - In **Smart Hybrid** / **`autopilot`**: if `retryCount < 2`, increment `retryCount`
-       in `state.json`, pass the exact failure output back to `feature-builder` /
-       `design-lead` to fix, and re-run the Mechanical Gate without waking `risk-auditor`.
+       once (one round — see *Retry budget*), pass the exact failure output to the writer
+       that owns the failing files, and re-run the Mechanical Gate without waking
+       `risk-auditor`.
        If retries are exhausted, stop and escalate to the user with the failure log.
      - In **`interactive`**: include the failure output in the Stage 2 artifact and stop.
 4. **Gate check:**
@@ -161,8 +170,9 @@ Run sequentially so `risk-auditor` reviews finished work including all new/updat
      verdict, and the smallest path to Ship.
 3. Save the combined report to `.prism/runs/<slug>/verdict.md`.
 4. **Auto-fix loop on `Hold` (Smart Hybrid / `autopilot` only):**
-   - If the verdict is `Hold` and `retryCount < 2`: increment `retryCount` in `state.json`,
-     route the named T0/T1 findings back to Stage 2 (`feature-builder` / `design-lead`),
+   - If the verdict is `Hold` and `retryCount < 2` (the same budget the Mechanical Gate
+     loop draws on): increment `retryCount` once in `state.json`, route each named T0/T1
+     finding back to the Stage 2 writer that owns it (`feature-builder` / `design-lead`),
      re-run the Mechanical Gate, then re-run **both** `qe-strategist` and `risk-auditor`
      fresh.
    - Do **not** auto-loop past 2 retries; escalate cleanly to the user with all findings.

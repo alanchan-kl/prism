@@ -48,6 +48,18 @@ Unsure? Write for L1 and let L2/L3 readers skim — the reverse loses everyone.
 - **Term: one-line meaning** for a glossary of the 3–6 words a reader will keep seeing.
 - **Caption = what just happened + why it matters**, technical label kept small beside it.
 
+## 3a. Where plain language is most often missed
+
+- **What people see before they click.** The page `<title>`, meta description, and the
+  social-preview title, description, image text and alt (`og:*`, `twitter:*`) are where a
+  non-specialist meets the work first — often the only text they read. Rewrite them with
+  the page, not after it. Mind the limits: title ≤ ~60 characters, description ~150–160.
+- **Text that gets cut off.** Phones truncate ledes, captions and previews. Put the key
+  point (the outcome, the safeguard, the "so what") in the first sentence, or show only
+  that sentence on small screens — never let the clamp fall before it.
+- **The first screen.** It should answer *what is this* and *who made it / who it is for*
+  before any feature names. Labels, tabs and buttons the reader meets early count as copy.
+
 ## 4. Before / after
 
 | Technical | Plain (L1) |

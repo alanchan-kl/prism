@@ -1,6 +1,6 @@
 # Project index
 
-Every project under `C:\Users\Alan Chan\Workspace\`, what it is, and where its AI context
+Every project in the workspace folder that holds this repo, what it is, and where its AI context
 lives. **This is the one place to look.**
 
 The table below is **generated** — run `node scripts/reindex.mjs` from the repo root after
@@ -12,8 +12,8 @@ convenience, never correctness.
 
 | Project | What it is | Playbook | Routing |
 |---|---|---|---|
-| [`portfolio`](../../portfolio) | Alan Chan's personal Quality-Engineer portfolio — an awwwards-style single-page site (vanilla HTML/CSS/JS + Three.js + GSAP, no build step) at… | [`portfolio`](../../portfolio/.claude/skills/portfolio/SKILL.md) · 81 lines | [`CLAUDE.md`](../../portfolio/CLAUDE.md) |
-| [`spectra`](../../spectra) | the "spectra" QA automation framework — a TypeScript pnpm monorepo at C:\Users\Alan Chan\Workspace\spectra covering web E2E + API (Playwright +… | [`spectra`](../../spectra/.claude/skills/spectra/SKILL.md) · 97 lines | [`CLAUDE.md`](../../spectra/CLAUDE.md) |
+| [`portfolio`](../../portfolio) | Alan Chan's personal Quality-Engineer portfolio — an awwwards-style single-page site (vanilla HTML/CSS/JS + Three.js + GSAP, no build step) (the… | [`portfolio`](../../portfolio/.claude/skills/portfolio/SKILL.md) · 85 lines | [`AGENTS.md`](../../portfolio/AGENTS.md) |
+| [`spectra`](../../spectra) | the "spectra" QA automation framework — a TypeScript pnpm monorepo (the `spectra` folder of the workspace) covering web E2E + API (Playwright +… | [`spectra`](../../spectra/.claude/skills/spectra/SKILL.md) · 97 lines | [`AGENTS.md`](../../spectra/AGENTS.md) |
 
 ### Deep references
 
@@ -41,8 +41,9 @@ By hand it is three steps:
 1. `<project>/.claude/skills/<project>/SKILL.md` written to the
    [`project-playbook`](../plugins/prism/skills/project-playbook/SKILL.md) standard —
    invoke that skill and it walks the frontmatter, section order and the ~80-line rule.
-2. `<project>/CLAUDE.md`, routing only. Copy `portfolio`'s and change which persona leads.
-   Project facts belong in the playbook, or the two drift apart.
+2. `<project>/AGENTS.md`, routing only (copy `portfolio`'s and change which persona leads),
+   plus a one-line `<project>/CLAUDE.md` containing `@AGENTS.md`. Project facts belong in
+   the playbook, or the two drift apart.
 3. `node scripts/reindex.mjs`.
 
 Only step 1 is real work, and you would write it regardless — it is the thing that stops

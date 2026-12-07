@@ -72,7 +72,7 @@ months is the entire value.
    cause of wrong delegation.
 4. Restrict tools to what the job needs. If the agent must not write, use
    `disallowedTools: Write, Edit` rather than a prompt instruction.
-5. Add a routing line to each project's `CLAUDE.md`.
+5. Add a routing line to each project's `AGENTS.md` (its `CLAUDE.md` only imports it).
 6. Bump `version` in both manifests and add a `CHANGELOG.md` entry.
 
 ## Adding a skill

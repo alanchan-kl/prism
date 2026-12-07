@@ -97,9 +97,12 @@ function scan() {
         summary: summarise(fm.description),
         rel: `../../${project}/.claude/skills/${skill}/SKILL.md`,
         core: lines(md),
-        routing: existsSync(join(WORKSPACE, project, 'CLAUDE.md'))
-          ? `[\`CLAUDE.md\`](../../${project}/CLAUDE.md)`
-          : '**missing**',
+        // Routing lives in AGENTS.md (imported by CLAUDE.md); older projects may only have CLAUDE.md.
+        routing: existsSync(join(WORKSPACE, project, 'AGENTS.md'))
+          ? `[\`AGENTS.md\`](../../${project}/AGENTS.md)`
+          : existsSync(join(WORKSPACE, project, 'CLAUDE.md'))
+            ? `[\`CLAUDE.md\`](../../${project}/CLAUDE.md)`
+            : '**missing**',
         refs,
       });
     }
@@ -134,7 +137,7 @@ function render(items) {
   if (noRouting.length) {
     out.push('');
     out.push(
-      `> ⚠️ No routing \`CLAUDE.md\`: ${noRouting.map((i) => '`' + i.project + '`').join(', ')} — ` +
+      `> ⚠️ No routing \`AGENTS.md\` or \`CLAUDE.md\`: ${noRouting.map((i) => '`' + i.project + '`').join(', ')} — ` +
         'these projects will not steer work to the prism personas.'
     );
   }

@@ -12,7 +12,7 @@ exactly one of these boxes — nothing is duplicated.
 
 ```mermaid
 graph LR
-  You["you ask<br/>for something"] --> CM["CLAUDE.md<br/><i>1 per project</i>"]
+  You["you ask<br/>for something"] --> CM["AGENTS.md<br/><i>1 per project</i>"]
   CM --"routes to"--> P["persona<br/><i>6 agents</i>"]
   P --"preloads"--> S["rubric<br/><i>8 skills</i>"]
   P --"invokes"--> PB["project playbook<br/><i>1 per project</i>"]
@@ -74,10 +74,10 @@ routing table — or force one with `@agent-prism:<name>`.
 ## Adding a project
 
 ```
-/prism:onboard C:\Users\Alan Chan\Workspace\<new-project>
+/prism:onboard <path-to>/<new-project>
 ```
 
-Writes the playbook to the `project-playbook` standard, adds a routing `CLAUDE.md`, and
+Writes the playbook to the `project-playbook` standard, adds a routing `AGENTS.md` (imported by `CLAUDE.md`), and
 refreshes the index. To refresh the index alone after a rename or manual edit:
 
 ```bash
@@ -87,7 +87,7 @@ node scripts/reindex.mjs          # --check exits non-zero if stale
 ## Install
 
 ```
-/plugin marketplace add "C:\Users\Alan Chan\Workspace\prism"
+/plugin marketplace add "<path-to>/prism"
 /plugin install prism@prism
 ```
 
@@ -112,13 +112,13 @@ not supported on Windows, so there is no live-linked alternative.
 While iterating, skip the install loop entirely and read straight off disk:
 
 ```
-claude --plugin-dir "C:\Users\Alan Chan\Workspace\prism\plugins\prism"
+claude --plugin-dir "<path-to>/prism/plugins/prism"
 ```
 
 Validate before installing:
 
 ```
-claude plugin validate "C:\Users\Alan Chan\Workspace\prism\plugins\prism" --strict
+claude plugin validate "<path-to>/prism/plugins/prism" --strict
 ```
 
 Local marketplaces default to auto-update **off**; refresh manually with
@@ -159,10 +159,15 @@ docs/CONVENTIONS.md               house rules — read before adding anything
 They don't need to. The marketplace is an install-time catalogue only — once installed,
 the personas load from the global cache in every session regardless of directory.
 
-What each project *does* need is a short routing `CLAUDE.md` telling Claude which
-persona handles what. Project-specific facts stay in that project's own playbook skill.
+What each project *does* need is a short routing `AGENTS.md` (imported by its
+`CLAUDE.md`) telling Claude which persona handles what. Project-specific facts stay in
+that project's own playbook skill.
 
 **[`docs/PROJECTS.md`](docs/PROJECTS.md) is the index of every project and where its
 playbook lives** — start there. The playbooks deliberately stay in their own repos so
 they get corrected in the same commit as the change that invalidated them; that file
 explains the reasoning.
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).
