@@ -64,6 +64,9 @@ already-approved gates.
   `visual-report` (Tier 2 static artifact by default; Tier 3 interactive only when scope
   trips Tier-3 criteria; always: 1–2 sentence answer → diagram → walkthrough with
   `file:line` → what was not covered). Transcribe risk verdicts verbatim.
+- Open every Human Gate artifact with a 2–3 sentence plain-language summary (what was
+  decided or found, and what you are being asked to approve), per `plain-language` —
+  the technical detail follows it.
 - Every delegate reads the target repo's own playbook skill first — do not duplicate repo
   facts into prompts.
 

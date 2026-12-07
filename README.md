@@ -14,7 +14,7 @@ exactly one of these boxes — nothing is duplicated.
 graph LR
   You["you ask<br/>for something"] --> CM["CLAUDE.md<br/><i>1 per project</i>"]
   CM --"routes to"--> P["persona<br/><i>6 agents</i>"]
-  P --"preloads"--> S["rubric<br/><i>7 skills</i>"]
+  P --"preloads"--> S["rubric<br/><i>8 skills</i>"]
   P --"invokes"--> PB["project playbook<br/><i>1 per project</i>"]
   S --"how to judge it"--> Out["the work"]
   PB --"facts about<br/>this codebase"--> Out
@@ -53,6 +53,7 @@ Two things deliberately live *outside* this repo:
 | `test-selectors` | The `data-testid` naming scheme `feature-builder` writes and `qe-strategist` locates elements by |
 | `project-playbook` | The standard for a project's own `SKILL.md` (including its Mechanical Gate commands) |
 | `spec-contract` | Stage 0 falsifiable spec format — goal, numbered acceptance criteria (`AC-1..AC-N`), non-goals, edge cases |
+| `plain-language` | Rewriting technical material for non-specialists — audience levels, jargon-to-plain rules, a say-it-back check |
 | `factory-blueprints` | Stack-agnostic greenfield baselines across `web-saas`, `static-site`, `mobile-app`, and `api-service` (`references/`) |
 
 Skills are usable directly from the main session — you do not have to delegate to get

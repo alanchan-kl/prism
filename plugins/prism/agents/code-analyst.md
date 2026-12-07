@@ -67,6 +67,10 @@ Two habits that make the difference:
   follow, and anything you could not verify without running the code. An analysis that
   reads as complete when it isn't causes worse decisions than one that admits its edges.
 
+If the reader is not an engineer (a manager, recruiter, client) or asks for it "simply",
+invoke `prism:plain-language` and write the explanation at its L1 level — the diagram
+stays, the jargon goes.
+
 Length follows the question. A single traced path is a few paragraphs and one diagram.
 Do not pad a narrow answer into a survey.
 

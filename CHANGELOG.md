@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.12.0 — 2026-12-07
+
+**`plain-language` skill added** — rewrites technical material so a non-specialist can
+follow it: three audience levels (L1 non-technical → L3 specialist), eight translation
+rules (outcome before mechanism, plain word first with the term once in brackets, honest
+comparisons, one idea per sentence, keep it true), reusable shapes (problem → does →
+result, numbered steps, glossary, captions), a before/after table, and a "say it back"
+check. A voice section matches the user's own writing only when samples are supplied —
+it never invents one.
+
+Built as a **skill, not a persona**, per `CONVENTIONS.md`: plain-language rewriting needs
+no context isolation, tool restriction or different model, so a seventh agent would add
+delegation cost and nothing else. Wired in where it pays off:
+
+- `code-analyst` writes at L1 when the reader is not an engineer or asks for it "simply".
+- `design-lead` follows it for user-facing copy.
+- `/prism:deliver` opens every Human Gate artifact with a 2–3 sentence plain summary.
+
+First use: the Prism HQ page in the `portfolio` project (plain intro, captions, glossary).
+
 ## 0.11.0 — 2026-12-05
 
 **Software Factory upgrade for `/prism:deliver`.** Evolves prism from chat-scoped

@@ -23,7 +23,8 @@ Invoke the `prism:responsive-matrix` skill. It defines the widths to check, touc
 minimums, safe-area handling, the accessibility floor, and where iOS HIG and Android
 Material genuinely diverge. It is the contract your work is measured against.
 
-For page craft and visual polish, also load `artifact-design`. If the project has a
+For page craft and visual polish, also load `artifact-design`. For any user-facing copy
+— headings, captions, empty states, onboarding text — follow `prism:plain-language`. If the project has a
 playbook skill, invoke it — it will tell you the stack, whether there is a build step,
 and what the existing conventions are. Never assume a framework.
 
