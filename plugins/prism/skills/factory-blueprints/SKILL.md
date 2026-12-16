@@ -23,7 +23,7 @@ and name the boundary explicitly in Stage 1 (`design.md`).
 
 ## Universal greenfield baseline (every profile)
 
-Every new project created by the factory ships with these five invariants from Day 1:
+Every new project created by the factory ships with these seven invariants from Day 1:
 
 1. **Git hygiene** — initialized repo with `.gitignore` covering secrets (`.env*`), build
    outputs, dependencies, and local factory state (`.prism/runs/`).
@@ -38,6 +38,29 @@ Every new project created by the factory ships with these five invariants from D
    placeholder values; real secrets never committed.
 5. **Health / smoke check** — one fast command or endpoint confirming the app actually
    boots before deeper tests run.
+6. **Line-ending contract** — a `.gitattributes` committed with the first commit, so a
+   Windows checkout cannot fail the format check or break shell scripts:
+   ```
+   * text=auto eol=lf
+   *.bat text eol=crlf
+   *.cmd text eol=crlf
+   *.png binary
+   *.jpg binary
+   *.webp binary
+   *.woff2 binary
+   *.jar binary
+   ```
+7. **Pinned toolchain, least-privilege credentials** — every CLI the gate or a deploy runs
+   is a devDependency at an exact version (`npm i -D --save-exact <tool>`); documented
+   commands never use `npx <tool>@latest`. Deploys use a token scoped to the one project
+   (not an account-wide interactive login), and a manual login is signed out afterwards.
+
+## Parallel writers
+
+If Stage 2 fans out to more than one writer, create their worktrees outside the project
+folder, or ignore the in-repo worktree path (e.g. `.claude/worktrees/`) in Prettier,
+ESLint, the test runner and `tsconfig` before anyone starts. Otherwise a formatter run in
+one writer's checkout reformats the other's.
 
 ## Blueprints are baselines, not frozen versions
 

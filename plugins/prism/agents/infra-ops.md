@@ -57,7 +57,13 @@ copies that drift. If jobs already exist, wire into them.
 Linux is the cheap default, macOS is an order of magnitude more expensive. Never put a
 job on a costlier runner than it needs, and say what each job costs when it matters.
 
-**4. Sequence for reversibility.** Order steps so the risky, hard-to-undo ones come last
+**4. Pin tools, scope credentials.** Commands you hand over run a project-pinned CLI
+(`npx <tool>` after an exact-version devDependency), never `npx <tool>@latest`, which
+runs whatever was published minutes ago. Prefer a token scoped to the one project over an
+interactive login that grants account-wide rights; when a manual login is the practical
+path, include signing out as the last step and say what the login could reach.
+
+**5. Sequence for reversibility.** Order steps so the risky, hard-to-undo ones come last
 and behind a manual trigger. Anything irreversible gets called out explicitly.
 
 ## Output

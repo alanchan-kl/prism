@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.13.0 — 2026-12-16
+
+Lessons from delivering Lanternreach (a Vite + Svelte + PixiJS PWA wrapped for Android
+with Capacitor) end to end through `/prism:deliver`, from spec to a live custom domain.
+
+- **`/prism:deliver`: delegates report, only the orchestrator talks to the user.** Every
+  delegation prompt now ends by telling the delegate to list open decisions in its report
+  instead of asking the user. A delegate's message that arrives after its stage closed is
+  checked against `state.json` before anything is relayed. (A design delegate had asked
+  the user "step 1 or Android?" and its stale hand-back arrived two stages later.)
+- **Parallel writers' worktrees go outside the project folder**, or the in-repo path is
+  ignored by every formatter/linter/test runner first — one writer's Prettier run had
+  reformatted another writer's checkout under `.claude/worktrees/`. In `deliver` and
+  `factory-blueprints`.
+- **`factory-blueprints` baseline grows from five to seven invariants:** a committed
+  `.gitattributes` line-ending contract (LF, with CRLF for `.bat`/`.cmd` so `gradlew.bat`
+  works), and a pinned toolchain with least-privilege deploy credentials (exact-version
+  devDependencies, no `npx <tool>@latest`, project-scoped tokens, sign out after a manual
+  login).
+- **`static-site` blueprint:** offline e2e is part of the gate when a service worker
+  exists; the `vite-plugin-pwa` `injectRegister: false` → no `clientsClaim` trap; no
+  service worker inside a native WebView; audio needs a first-tap gesture and must
+  suspend when hidden; Cloudflare guidance updated (Workers static assets for new sites,
+  `custom_domain` routes, first-deploy propagation, `_headers` cache rules); GitHub Pages
+  free plan is public-repo only.
+- **`mobile-app` blueprint:** Capacitor shell checklist (no service worker, back button
+  closes dialogs, background handling, `.dev` debug suffix from day one); Maestro against
+  WebView apps (separate label/value nodes, whole-text matching needs a prefix regex);
+  emulator hygiene (check free RAM, headless boot, stop after the run); run the minified
+  release build through Maestro before any store upload.
+- **`infra-ops`:** new planning step — pin deploy CLIs and scope credentials; when a
+  manual login is the practical path, end with signing out and say what it could reach.
+
 ## 0.12.1 — 2026-12-07
 
 Lessons from shipping the portfolio's Prism HQ page, plus fixes flagged in the 0.11.0

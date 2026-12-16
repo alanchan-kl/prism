@@ -58,7 +58,11 @@ already-approved gates.
   `feature-builder` + `design-lead` in Stage 2 when real UI surface exists. Fan out
   multiple same-specialty builders only when the requirement spans 3+ independent modules
   sharing no state, data, or call path — and isolate parallel writers in separate git
-  worktrees/branches so diffs never collide. **Merge every writer's branch into
+  worktrees/branches so diffs never collide. Put those worktrees **outside** the project
+  folder (a sibling such as `../<repo>-wt-<writer>`); if the harness creates them inside
+  (e.g. `.claude/worktrees/`), add that path to every formatter, linter and test-runner
+  ignore *before* the writers start, or one writer's formatter rewrites the other's files.
+  **Merge every writer's branch into
   `feat/<slug>` before the Mechanical Gate runs** — the gate and the auditor judge the
   combined result, never one writer's half.
 - **Retry budget: 2 auto-fix rounds per run, shared by the Mechanical Gate loop and the
@@ -67,6 +71,11 @@ already-approved gates.
   the writer whose files it names (`feature-builder` for logic, `design-lead` for UI);
   a writer with nothing to fix is not re-run. The shared cap is deliberate: two rounds
   that did not converge mean the spec or the approach needs a person, not a third loop.
+- **Delegates report; only you talk to the user.** End every delegation prompt with:
+  "Report back to the orchestrator. Do not ask the user questions or offer them choices —
+  list open decisions in your report." You own every question and every Human Gate. A
+  delegate's message that arrives after its stage closed (e.g. a late "what next?") is
+  stale: check it against `state.json` and tell the user only what is still open.
 - **You publish every gate artifact, not the delegate.** Delegates report back in text;
   you write `.prism/runs/<slug>/*.md` and present the gate artifact following
   `visual-report` (Tier 2 static artifact by default; Tier 3 interactive only when scope
